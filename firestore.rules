@@ -1,0 +1,218 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global safety net: deny everything by default
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Core helper primitives
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isOwnerUid(uid) {
+      return isSignedIn() && request.auth.uid == uid;
+    }
+
+    function isValidProvider(p) {
+      return p in ['gemini', 'groq', 'openai', 'anthropic', 'offline'];
+    }
+
+    function isValidProjectStatus(s) {
+      return s in ['draft', 'running', 'completed', 'failed', 'needs_revision'];
+    }
+
+    function isValidArtifactId(id) {
+      return id in ['lead', 'literature', 'data', 'hypothesis', 'experiment', 'critic', 'report', 'dataset', 'workflowLogs'];
+    }
+
+    function isValidAgentStatus(s) {
+      return s in ['idle', 'queued', 'running', 'completed', 'failed', 'needs_revision'];
+    }
+
+    // Entity Validation Blueprints (no resource/diff checks inside helpers)
+    function isValidUserProfile(data) {
+      return data.uid is string && isValidId(data.uid) && data.uid == request.auth.uid
+        && data.fullName is string && data.fullName.size() >= 1 && data.fullName.size() <= 120
+        && data.email is string && data.email.size() >= 3 && data.email.size() <= 200
+        && (!('photoURL' in data) || (data.photoURL is string && data.photoURL.size() <= 500))
+        && (!('institution' in data) || (data.institution is string && data.institution.size() <= 180))
+        && (!('roleTitle' in data) || (data.roleTitle is string && data.roleTitle.size() <= 120))
+        && data.preferredProvider is string && isValidProvider(data.preferredProvider)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidResearchProject(data) {
+      return data.projectId is string && isValidId(data.projectId)
+        && data.ownerId is string && isValidId(data.ownerId) && data.ownerId == request.auth.uid
+        && data.title is string && data.title.size() >= 3 && data.title.size() <= 220
+        && data.domain is string && data.domain.size() >= 2 && data.domain.size() <= 100
+        && (!('subdomain' in data) || (data.subdomain is string && data.subdomain.size() <= 120))
+        && data.researchQuestion is string && data.researchQuestion.size() >= 5 && data.researchQuestion.size() <= 1200
+        && (!('description' in data) || (data.description is string && data.description.size() <= 4000))
+        && (!('objectives' in data) || (data.objectives is string && data.objectives.size() <= 3000))
+        && data.researchType in ['Quantitative', 'Qualitative', 'Mixed Methods']
+        && data.researchApproach in ['Experimental', 'Observational', 'Descriptive', 'Exploratory', 'Comparative', 'Correlational']
+        && data.llmProvider is string && isValidProvider(data.llmProvider)
+        && data.status is string && isValidProjectStatus(data.status)
+        && (!('currentStep' in data) || (data.currentStep is string && data.currentStep.size() <= 80))
+        && data.progress is number && data.progress >= 0 && data.progress <= 100
+        && data.paperCount is number && data.paperCount >= 0 && data.paperCount <= 500
+        && data.hasDataset is bool
+        && (!('datasetName' in data) || (data.datasetName is string && data.datasetName.size() <= 200))
+        && (!('datasetRowCount' in data) || (data.datasetRowCount is number && data.datasetRowCount >= 0 && data.datasetRowCount <= 1000000))
+        && (!('datasetColCount' in data) || (data.datasetColCount is number && data.datasetColCount >= 0 && data.datasetColCount <= 500))
+        && data.reportGenerated is bool
+        && (!('revisionCount' in data) || (data.revisionCount is number && data.revisionCount >= 0 && data.revisionCount <= 50))
+        && (!('errorMessage' in data) || (data.errorMessage is string && data.errorMessage.size() <= 1000))
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidProjectArtifact(data) {
+      return data.artifactId is string && isValidArtifactId(data.artifactId)
+        && data.projectId is string && isValidId(data.projectId)
+        && data.ownerId is string && isValidId(data.ownerId) && data.ownerId == request.auth.uid
+        && data.agentStatus is string && isValidAgentStatus(data.agentStatus)
+        && (!('summary' in data) || (data.summary is string && data.summary.size() <= 4000))
+        && (!('payload' in data) || data.payload is map)
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidActivityLog(data) {
+      return data.logId is string && isValidId(data.logId)
+        && data.ownerId is string && isValidId(data.ownerId) && data.ownerId == request.auth.uid
+        && data.projectId is string && isValidId(data.projectId)
+        && (!('projectTitle' in data) || (data.projectTitle is string && data.projectTitle.size() <= 220))
+        && data.agentName is string && data.agentName.size() >= 1 && data.agentName.size() <= 80
+        && data.action is string && data.action.size() >= 1 && data.action.size() <= 160
+        && data.status in ['info', 'success', 'warning', 'error']
+        && data.createdAt is timestamp;
+    }
+
+    // 1. User Profiles (PII strictly isolated per user)
+    match /users/{userId} {
+      allow get: if isValidId(userId) && isOwnerUid(userId);
+      allow list: if false;
+
+      allow create: if isSignedIn()
+        && isValidId(userId)
+        && userId == request.auth.uid
+        && isValidUserProfile(incoming())
+        && incoming().keys().hasAll(['uid', 'fullName', 'email', 'preferredProvider', 'createdAt', 'updatedAt'])
+        && incoming().keys().hasOnly(['uid', 'fullName', 'email', 'photoURL', 'institution', 'roleTitle', 'preferredProvider', 'createdAt', 'updatedAt'])
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isSignedIn()
+        && isValidId(userId)
+        && userId == request.auth.uid
+        && isValidUserProfile(incoming())
+        && incoming().uid == existing().uid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['fullName', 'photoURL', 'institution', 'roleTitle', 'preferredProvider', 'updatedAt']);
+
+      allow delete: if isValidId(userId) && isOwnerUid(userId);
+    }
+
+    // 2. Research Projects
+    match /researchProjects/{projectId} {
+      allow get: if isValidId(projectId) && isSignedIn() && existing().ownerId == request.auth.uid;
+      allow list: if isSignedIn() && resource.data.ownerId == request.auth.uid;
+
+      allow create: if isSignedIn()
+        && isValidId(projectId)
+        && isValidResearchProject(incoming())
+        && incoming().projectId == projectId
+        && incoming().keys().hasAll(['projectId', 'ownerId', 'title', 'domain', 'researchQuestion', 'researchType', 'researchApproach', 'llmProvider', 'status', 'progress', 'paperCount', 'hasDataset', 'reportGenerated', 'createdAt', 'updatedAt'])
+        && incoming().keys().hasOnly(['projectId', 'ownerId', 'title', 'domain', 'subdomain', 'researchQuestion', 'description', 'objectives', 'researchType', 'researchApproach', 'llmProvider', 'status', 'currentStep', 'progress', 'paperCount', 'hasDataset', 'datasetName', 'datasetRowCount', 'datasetColCount', 'reportGenerated', 'revisionCount', 'errorMessage', 'createdAt', 'updatedAt'])
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isSignedIn()
+        && isValidId(projectId)
+        && existing().ownerId == request.auth.uid
+        && isValidResearchProject(incoming())
+        && incoming().projectId == existing().projectId
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          // Action 1: Edit project metadata
+          incoming().diff(existing()).affectedKeys().hasOnly(['title', 'domain', 'subdomain', 'researchQuestion', 'description', 'objectives', 'researchType', 'researchApproach', 'llmProvider', 'updatedAt']) ||
+          // Action 2: Update workflow execution state
+          incoming().diff(existing()).affectedKeys().hasOnly(['status', 'currentStep', 'progress', 'paperCount', 'hasDataset', 'datasetName', 'datasetRowCount', 'datasetColCount', 'reportGenerated', 'revisionCount', 'errorMessage', 'llmProvider', 'updatedAt'])
+        );
+
+      allow delete: if isValidId(projectId) && isSignedIn() && existing().ownerId == request.auth.uid;
+
+      // 3. Project Artifacts Subcollection (Master Gate checks parent project ownership)
+      match /artifacts/{artifactId} {
+        allow get: if isValidId(projectId) && isValidArtifactId(artifactId) && isSignedIn()
+          && get(/databases/$(database)/documents/researchProjects/$(projectId)).data.ownerId == request.auth.uid;
+        allow list: if isValidId(projectId) && isSignedIn()
+          && resource.data.ownerId == request.auth.uid
+          && get(/databases/$(database)/documents/researchProjects/$(projectId)).data.ownerId == request.auth.uid;
+
+        allow create: if isSignedIn()
+          && isValidId(projectId)
+          && isValidArtifactId(artifactId)
+          && isValidProjectArtifact(incoming())
+          && incoming().projectId == projectId
+          && incoming().artifactId == artifactId
+          && incoming().keys().hasAll(['artifactId', 'projectId', 'ownerId', 'agentStatus', 'updatedAt'])
+          && incoming().keys().hasOnly(['artifactId', 'projectId', 'ownerId', 'agentStatus', 'summary', 'payload', 'updatedAt'])
+          && incoming().updatedAt == request.time
+          && exists(/databases/$(database)/documents/researchProjects/$(projectId))
+          && get(/databases/$(database)/documents/researchProjects/$(projectId)).data.ownerId == request.auth.uid;
+
+        allow update: if isSignedIn()
+          && isValidId(projectId)
+          && isValidArtifactId(artifactId)
+          && isValidProjectArtifact(incoming())
+          && incoming().projectId == existing().projectId
+          && incoming().artifactId == existing().artifactId
+          && incoming().ownerId == existing().ownerId
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly(['agentStatus', 'summary', 'payload', 'updatedAt'])
+          && get(/databases/$(database)/documents/researchProjects/$(projectId)).data.ownerId == request.auth.uid;
+
+        allow delete: if isValidId(projectId) && isValidArtifactId(artifactId) && isSignedIn()
+          && get(/databases/$(database)/documents/researchProjects/$(projectId)).data.ownerId == request.auth.uid;
+      }
+    }
+
+    // 4. Activity Logs
+    match /activityLogs/{logId} {
+      allow get: if isValidId(logId) && isSignedIn() && existing().ownerId == request.auth.uid;
+      allow list: if isSignedIn() && resource.data.ownerId == request.auth.uid;
+
+      allow create: if isSignedIn()
+        && isValidId(logId)
+        && isValidActivityLog(incoming())
+        && incoming().logId == logId
+        && incoming().keys().hasAll(['logId', 'ownerId', 'projectId', 'agentName', 'action', 'status', 'createdAt'])
+        && incoming().keys().hasOnly(['logId', 'ownerId', 'projectId', 'projectTitle', 'agentName', 'action', 'status', 'createdAt'])
+        && incoming().createdAt == request.time;
+
+      allow update: if false;
+      allow delete: if isValidId(logId) && isSignedIn() && existing().ownerId == request.auth.uid;
+    }
+  }
+}

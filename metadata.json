@@ -1,0 +1,6 @@
+{
+  "name": "ResearchFlow AI",
+  "description": "AI-powered scientific research automation and multi-agent collaboration platform powered by seven specialized AI agents, real literature retrieval, statistical experimentation, and PDF/DOCX scientific report generation.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

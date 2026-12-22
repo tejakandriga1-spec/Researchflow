@@ -1,0 +1,102 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "User Profile",
+      "description": "Private authenticated researcher account profile stored strictly per user.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "fullName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "email": { "type": "string", "format": "email", "maxLength": 200 },
+        "photoURL": { "type": "string", "maxLength": 500 },
+        "institution": { "type": "string", "maxLength": 180 },
+        "roleTitle": { "type": "string", "maxLength": 120 },
+        "preferredProvider": { "type": "string", "enum": ["gemini", "groq", "openai", "anthropic", "offline"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "fullName", "email", "preferredProvider", "createdAt", "updatedAt"]
+    },
+    "ResearchProject": {
+      "title": "Research Project",
+      "description": "Core metadata and workflow tracking record for a user's scientific research project.",
+      "type": "object",
+      "properties": {
+        "projectId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "minLength": 3, "maxLength": 220 },
+        "domain": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "subdomain": { "type": "string", "maxLength": 120 },
+        "researchQuestion": { "type": "string", "minLength": 5, "maxLength": 1200 },
+        "description": { "type": "string", "maxLength": 4000 },
+        "objectives": { "type": "string", "maxLength": 3000 },
+        "researchType": { "type": "string", "enum": ["Quantitative", "Qualitative", "Mixed Methods"] },
+        "researchApproach": { "type": "string", "enum": ["Experimental", "Observational", "Descriptive", "Exploratory", "Comparative", "Correlational"] },
+        "llmProvider": { "type": "string", "enum": ["gemini", "groq", "openai", "anthropic", "offline"] },
+        "status": { "type": "string", "enum": ["draft", "running", "completed", "failed", "needs_revision"] },
+        "currentStep": { "type": "string", "maxLength": 80 },
+        "progress": { "type": "number" },
+        "paperCount": { "type": "number" },
+        "hasDataset": { "type": "boolean" },
+        "datasetName": { "type": "string", "maxLength": 200 },
+        "datasetRowCount": { "type": "number" },
+        "datasetColCount": { "type": "number" },
+        "reportGenerated": { "type": "boolean" },
+        "revisionCount": { "type": "number" },
+        "errorMessage": { "type": "string", "maxLength": 1000 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["projectId", "ownerId", "title", "domain", "researchQuestion", "researchType", "researchApproach", "llmProvider", "status", "progress", "paperCount", "hasDataset", "reportGenerated", "createdAt", "updatedAt"]
+    },
+    "ProjectArtifact": {
+      "title": "Project Agent Artifact",
+      "description": "Structured agent outputs, dataset summary, statistical results, and final report stored in project subcollection.",
+      "type": "object",
+      "properties": {
+        "artifactId": { "type": "string", "enum": ["lead", "literature", "data", "hypothesis", "experiment", "critic", "report", "dataset", "workflowLogs"] },
+        "projectId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "agentStatus": { "type": "string", "enum": ["idle", "queued", "running", "completed", "failed", "needs_revision"] },
+        "summary": { "type": "string", "maxLength": 4000 },
+        "payload": { "type": "object" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["artifactId", "projectId", "ownerId", "agentStatus", "updatedAt"]
+    },
+    "ActivityLog": {
+      "title": "Activity Log",
+      "description": "Compact user-scoped audit log of agent executions and report exports.",
+      "type": "object",
+      "properties": {
+        "logId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "projectId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "projectTitle": { "type": "string", "maxLength": 220 },
+        "agentName": { "type": "string", "maxLength": 80 },
+        "action": { "type": "string", "maxLength": 160 },
+        "status": { "type": "string", "enum": ["info", "success", "warning", "error"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["logId", "ownerId", "projectId", "agentName", "action", "status", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private researcher profiles strictly scoped to the owning user."
+    },
+    "/researchProjects/{projectId}": {
+      "schema": { "$ref": "#/entities/ResearchProject" },
+      "description": "Scientific research projects strictly scoped to ownerId."
+    },
+    "/researchProjects/{projectId}/artifacts/{artifactId}": {
+      "schema": { "$ref": "#/entities/ProjectArtifact" },
+      "description": "Individual AI agent outputs, processed dataset stats, and generated report data."
+    },
+    "/activityLogs/{logId}": {
+      "schema": { "$ref": "#/entities/ActivityLog" },
+      "description": "Chronological workflow and agent execution activity records."
+    }
+  }
+}
