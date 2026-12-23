@@ -47,7 +47,7 @@ export const AGENTS_METADATA: AgentMeta[] = [
     shortName: 'Lead',
     role: 'Main research coordinator',
     description: 'Decomposes the research problem, defines methodology, coordinates parallel execution, and tracks quality gates.',
-    accentHex: '#2563EB',
+    accentHex: '#0F2747',
   },
   {
     id: 'literature',
@@ -56,7 +56,7 @@ export const AGENTS_METADATA: AgentMeta[] = [
     shortName: 'Literature',
     role: 'Scientific literature specialist',
     description: 'Retrieves real peer-reviewed papers from OpenAlex, Crossref, and Semantic Scholar to synthesize gaps.',
-    accentHex: '#0891B2',
+    accentHex: '#1D4ED8',
   },
   {
     id: 'data',
@@ -65,7 +65,7 @@ export const AGENTS_METADATA: AgentMeta[] = [
     shortName: 'Data',
     role: 'Dataset processing specialist',
     description: 'Audits CSV/Excel datasets, cleans missing values non-destructively, computes descriptive stats and correlations.',
-    accentHex: '#0284C7',
+    accentHex: '#0891B2',
   },
   {
     id: 'hypothesis',
@@ -74,7 +74,7 @@ export const AGENTS_METADATA: AgentMeta[] = [
     shortName: 'Hypothesis',
     role: 'Research hypothesis specialist',
     description: 'Formulates testable null (H0) and alternative (H1) hypotheses grounded in retrieved literature and data columns.',
-    accentHex: '#4F46E5',
+    accentHex: '#6D28D9',
   },
   {
     id: 'experiment',
@@ -101,7 +101,7 @@ export const AGENTS_METADATA: AgentMeta[] = [
     shortName: 'Report',
     role: 'Final scientific report specialist',
     description: 'Compiles all verified agent findings, statistical tables, critic reviews, and real citations into PDF/DOCX reports.',
-    accentHex: '#059669',
+    accentHex: '#047857',
   },
 ];
 
@@ -144,6 +144,17 @@ export interface ResearchProject {
   updatedAt?: unknown;
 }
 
+export interface PaperFigure {
+  url: string;
+  thumbUrl: string;
+  caption: string;
+  attribution: string;
+  license: string;
+  sourceUrl: string;
+  sourceName: 'Wikimedia Commons';
+  title: string;
+}
+
 export interface PaperRecord {
   id: string;
   title: string;
@@ -154,8 +165,13 @@ export interface PaperRecord {
   citationCount: number;
   doi?: string;
   url: string;
-  source: 'OpenAlex' | 'Crossref' | 'Semantic Scholar';
+  source: 'OpenAlex' | 'Crossref' | 'Semantic Scholar' | 'Europe PMC';
   aiSummary?: string;
+  objectives?: string;
+  methodology?: string;
+  findings?: string;
+  relevance?: string;
+  figure?: PaperFigure | null;
 }
 
 export interface LeadOutput {
@@ -200,7 +216,7 @@ export interface ColumnStats {
 
 export interface DatasetStore {
   fileName: string;
-  sourceType: 'uploaded' | 'synthetic_sample';
+  sourceType: 'uploaded' | 'synthetic_sample' | 'none';
   rowCount: number;
   colCount: number;
   columns: string[];
@@ -209,10 +225,18 @@ export interface DatasetStore {
   isSampleGenerated: boolean;
 }
 
+export interface OutlierSummaryItem {
+  column: string;
+  count: number;
+  lowerFence: number;
+  upperFence: number;
+}
+
 export interface DataOutput {
   overview: string;
   fileName: string;
-  sourceType: 'uploaded' | 'synthetic_sample';
+  sourceType: 'uploaded' | 'synthetic_sample' | 'none';
+  hasDataset?: boolean;
   rowCount: number;
   originalRowCount: number;
   duplicateCount: number;
@@ -228,6 +252,11 @@ export interface DataOutput {
   };
   numericColumns: string[];
   categoricalColumns: string[];
+  excludedIdentifierColumns?: string[];
+  constantColumns?: string[];
+  invalidNumericNotes?: string[];
+  outlierSummary?: OutlierSummaryItem[];
+  suitabilityAssessment?: string;
   previewRows: Record<string, string | number | null>[];
   dataQualityNotes: string[];
   aiInterpretation?: string;
@@ -254,6 +283,8 @@ export interface HypothesisItem {
   expectedRelationship: string;
   recommendedTest: StatisticalTestType;
   reasoning: string;
+  testable?: boolean;
+  untestableReason?: string;
 }
 
 export interface HypothesisOutput {
@@ -285,12 +316,27 @@ export interface ExperimentResultItem {
   chartData: { label: string; value: number; secondary?: number; group?: string }[];
   chartType: 'bar' | 'scatter' | 'line';
   interpretation: string;
+  evidencePairKey?: string;
+  nonIndependentWith?: string[];
+  adjustedPValueHolm?: number;
+  adjustedDecisionHolm?: 'Reject H0' | 'Fail to Reject H0' | 'Test Unsuitable';
+  exactVariableMatch?: boolean;
 }
 
 export interface ExperimentOutput {
   experiments: ExperimentResultItem[];
   overallSummary: string;
+  independentTestsCount?: number;
+  significantTestsCount?: number;
+  significantIndependentCount?: number;
+  multipleTestingNote?: string;
   providerUsed?: string;
+}
+
+export interface CriticValidationCheck {
+  check: string;
+  passed: boolean;
+  note: string;
 }
 
 export interface CriticOutput {
@@ -304,8 +350,20 @@ export interface CriticOutput {
   improvementSuggestions: string[];
   unverifiableClaims: string[];
   revisionTargets: AgentId[];
+  revisionInstructions?: string[];
+  multipleTestingSummary?: string;
+  independentTestsCount?: number;
+  significantTestsCount?: number;
+  significantIndependentCount?: number;
+  validationChecks?: CriticValidationCheck[];
   providerUsed?: string;
   fallbackNotice?: string;
+}
+
+export interface ReportValidationSummary {
+  passed: boolean;
+  checks: { label: string; passed: boolean; detail: string }[];
+  warnings: string[];
 }
 
 export interface ReportOutput {
@@ -326,6 +384,7 @@ export interface ReportOutput {
   conclusion: string;
   limitations: string;
   references: { index: number; citation: string; url?: string; doi?: string }[];
+  validationReport?: ReportValidationSummary;
   providerUsed?: string;
   fallbackNotice?: string;
 }

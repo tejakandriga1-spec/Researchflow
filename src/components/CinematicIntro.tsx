@@ -92,7 +92,7 @@ export function CinematicIntro({ onComplete }: CinematicIntroProps) {
         }
         ctx.beginPath();
         ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-        ctx.fillStyle = 'rgba(56, 189, 248, 0.55)';
+        ctx.fillStyle = 'rgba(56, 189, 248, 0.72)';
         ctx.fill();
 
         for (let j = i + 1; j < particles.length; j++) {
@@ -104,7 +104,7 @@ export function CinematicIntro({ onComplete }: CinematicIntroProps) {
             ctx.beginPath();
             ctx.moveTo(p.x, p.y);
             ctx.lineTo(q.x, q.y);
-            ctx.strokeStyle = `rgba(37, 99, 235, ${0.22 * (1 - dist / 150)})`;
+            ctx.strokeStyle = `rgba(14, 165, 233, ${0.28 * (1 - dist / 150)})`;
             ctx.lineWidth = 0.8;
             ctx.stroke();
           }
@@ -170,34 +170,39 @@ export function CinematicIntro({ onComplete }: CinematicIntroProps) {
   return (
     <div className="fixed inset-0 z-50 flex flex-col justify-between bg-[#060911] text-slate-100 overflow-hidden select-none">
       {/* Live Canvas neural network layer */}
-      <canvas ref={canvasRef} className="absolute inset-0 w-full h-full opacity-55 pointer-events-none" />
+      <canvas ref={canvasRef} className="absolute inset-0 w-full h-full opacity-60 pointer-events-none" />
 
       {/* Background cinematic media cross-fades */}
-      <div className={`absolute inset-0 transition-opacity duration-700 ${scene === 0 ? 'opacity-40' : 'opacity-0'}`}>
+      <div className={`absolute inset-0 transition-opacity duration-700 ${scene === 0 ? 'opacity-35' : 'opacity-0'}`}>
         <img src={HERO_LAB_IMG} alt="ResearchFlow AI laboratory" referrerPolicy="no-referrer" className="w-full h-full object-cover scale-105" />
       </div>
-      <div className={`absolute inset-0 transition-opacity duration-700 ${scene === 1 ? 'opacity-45' : 'opacity-0'}`}>
+      <div className={`absolute inset-0 transition-opacity duration-700 ${scene === 1 ? 'opacity-40' : 'opacity-0'}`}>
         <img src={GLOBE_IMG} alt="Global scientific research network globe" referrerPolicy="no-referrer" className="w-full h-full object-cover" />
       </div>
-      <div className={`absolute inset-0 transition-opacity duration-700 ${scene === 2 ? 'opacity-45' : 'opacity-0'}`}>
+      <div className={`absolute inset-0 transition-opacity duration-700 ${scene === 2 ? 'opacity-40' : 'opacity-0'}`}>
         <img src={DATA_IMG} alt="Volumetric statistical research visualization" referrerPolicy="no-referrer" className="w-full h-full object-cover" />
       </div>
 
       {/* Measured contrast scrim */}
-      <div className="absolute inset-0 bg-gradient-to-b from-[#060911]/85 via-[#060911]/55 to-[#060911]/95 pointer-events-none" />
+      <div className="absolute inset-0 bg-gradient-to-b from-[#060911]/88 via-[#0F2747]/55 to-[#060911]/95 pointer-events-none" />
 
-      {/* Top minimal chrome */}
-      <div className="relative z-10 flex items-center justify-between px-6 sm:px-10 py-5 border-b border-white/10">
-        <span className="font-display text-lg font-bold tracking-tight text-white whitespace-nowrap shrink-0">
-          ResearchFlow AI
-        </span>
+      {/* Top navigation chrome */}
+      <div className="relative z-10 flex items-center justify-between px-6 sm:px-10 py-4 bg-[#0D131F]/80 backdrop-blur-md border-b border-slate-800/80">
+        <div className="flex items-center gap-2.5 shrink-0">
+          <span className="w-8 h-8 rounded-lg bg-gradient-to-br from-[#1D4ED8] to-[#0891B2] flex items-center justify-center text-white font-display font-bold text-sm shadow-sm">
+            RF
+          </span>
+          <span className="font-display text-lg font-bold tracking-tight text-white whitespace-nowrap">
+            ResearchFlow <span className="text-[#38BDF8]">AI</span>
+          </span>
+        </div>
         <div className="flex items-center gap-4">
           <span className="hidden sm:inline text-xs font-mono text-slate-400 tabular-nums">
             {scene + 1} / {SCENES.length}
           </span>
           <button
             onClick={onComplete}
-            className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-medium text-slate-200 border border-white/20 rounded-lg hover:bg-white/10 transition-colors whitespace-nowrap shrink-0"
+            className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-medium text-slate-200 border border-slate-700 bg-slate-900/60 rounded-lg hover:bg-slate-800 transition-colors whitespace-nowrap shrink-0"
           >
             Skip Intro
             <SkipForward className="w-3.5 h-3.5" />
@@ -211,11 +216,11 @@ export function CinematicIntro({ onComplete }: CinematicIntroProps) {
         {scene === 0 && (
           <div key="s0" className="rf-fade-up flex flex-col items-center">
             <div className="relative w-24 h-24 mb-8 flex items-center justify-center">
-              <div className="absolute inset-0 rounded-full border border-cyan-400/35 rf-pulse-ring" />
-              <div className="absolute inset-3 rounded-full border border-blue-500/45 rf-spin-slow" />
-              <div className="w-10 h-10 rounded-full bg-gradient-to-br from-cyan-400 to-blue-600 shadow-lg shadow-cyan-500/30" />
+              <div className="absolute inset-0 rounded-full border border-[#38BDF8]/45 rf-pulse-ring" />
+              <div className="absolute inset-3 rounded-full border border-[#0891B2]/55 rf-spin-slow" />
+              <div className="w-10 h-10 rounded-full bg-gradient-to-br from-[#38BDF8] via-[#1D4ED8] to-[#0D9488] shadow-lg shadow-sky-500/35" />
             </div>
-            <p className="text-xs font-mono tracking-widest uppercase text-cyan-400 mb-3">
+            <p className="text-xs font-mono tracking-widest uppercase text-[#38BDF8] mb-3">
               Multi-Agent Scientific Automation
             </p>
             <h1 className="font-display text-4xl sm:text-6xl font-bold tracking-tight text-white max-w-3xl [text-wrap:balance]">
@@ -238,10 +243,10 @@ export function CinematicIntro({ onComplete }: CinematicIntroProps) {
               ].map((item, idx) => (
                 <div
                   key={item.src}
-                  className="bg-[#0D1320]/85 border border-cyan-400/25 rounded-xl p-4 text-left backdrop-blur-sm rf-drift"
+                  className="bg-[#0D131F]/80 border border-slate-700/75 rounded-xl p-4 text-left backdrop-blur-md shadow-lg rf-drift"
                   style={{ animationDelay: `${idx * 0.4}s` }}
                 >
-                  <div className="text-xs font-mono text-cyan-400 mb-1">0{idx + 1}. Live Index</div>
+                  <div className="text-xs font-mono text-[#38BDF8] mb-1">0{idx + 1}. Live Index</div>
                   <div className="font-display font-semibold text-white text-sm">{item.src}</div>
                   <div className="text-xs text-slate-400 mt-1">{item.desc}</div>
                 </div>
@@ -257,12 +262,12 @@ export function CinematicIntro({ onComplete }: CinematicIntroProps) {
         {/* Scene 3 Visual: Animated Statistical Curve */}
         {scene === 2 && (
           <div key="s2" className="rf-fade-up flex flex-col items-center w-full">
-            <div className="w-full max-w-2xl bg-[#0D1320]/85 border border-slate-700/70 rounded-xl p-5 mb-7 backdrop-blur-sm">
+            <div className="w-full max-w-2xl bg-[#0D131F]/85 border border-slate-700/75 rounded-xl p-5 mb-7 backdrop-blur-md shadow-lg">
               <svg viewBox="0 0 640 180" className="w-full h-36 sm:h-44">
                 <defs>
                   <linearGradient id="introArea" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stopColor="#06B6D4" stopOpacity="0.32" />
-                    <stop offset="100%" stopColor="#06B6D4" stopOpacity="0.0" />
+                    <stop offset="0%" stopColor="#0EA5E9" stopOpacity="0.35" />
+                    <stop offset="100%" stopColor="#1D4ED8" stopOpacity="0.0" />
                   </linearGradient>
                 </defs>
                 {[40, 80, 120, 155].map((y) => (
@@ -275,7 +280,7 @@ export function CinematicIntro({ onComplete }: CinematicIntroProps) {
                 <path
                   d="M20 155 C 120 150, 190 120, 260 88 S 410 38, 620 26"
                   fill="none"
-                  stroke="#06B6D4"
+                  stroke="#38BDF8"
                   strokeWidth="2.5"
                   strokeDasharray="700"
                   strokeDashoffset="0"
@@ -283,13 +288,13 @@ export function CinematicIntro({ onComplete }: CinematicIntroProps) {
                 {[
                   [90, 146], [150, 132], [215, 114], [285, 86], [350, 62], [430, 50], [515, 36], [585, 29],
                 ].map(([px, py], i) => (
-                  <circle key={i} cx={px} cy={py} r="4" fill="#38BDF8" stroke="#060911" strokeWidth="1.5" />
+                  <circle key={i} cx={px} cy={py} r="4" fill="#2DD4BF" stroke="#060911" strokeWidth="1.5" />
                 ))}
-                <line x1="20" y1="155" x2="620" y2="28" stroke="#2563EB" strokeWidth="1.5" strokeDasharray="5 5" opacity="0.85" />
+                <line x1="20" y1="155" x2="620" y2="28" stroke="#60A5FA" strokeWidth="1.5" strokeDasharray="5 5" opacity="0.85" />
               </svg>
-              <div className="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-white/10 text-xs font-mono text-slate-300 tabular-nums">
+              <div className="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-slate-800 text-xs font-mono text-slate-300 tabular-nums">
                 <span>Welch&apos;s t-test · ANOVA · Chi-Square</span>
-                <span className="text-cyan-400">Pearson r · Spearman ρ · OLS Regression</span>
+                <span className="text-[#38BDF8]">Pearson r · Spearman ρ · OLS Regression</span>
               </div>
             </div>
             <h2 className="font-display text-3xl sm:text-5xl font-bold text-white [text-wrap:balance]">
@@ -304,8 +309,8 @@ export function CinematicIntro({ onComplete }: CinematicIntroProps) {
           <div key="s34" className="rf-fade-up flex flex-col items-center w-full">
             <svg viewBox="0 0 720 440" className="w-full max-w-3xl h-64 sm:h-80 mb-3">
               {/* Outer orbital guide rings */}
-              <circle cx={cx} cy={cy} r={radius} fill="none" stroke="rgba(148,163,184,0.18)" strokeDasharray="4 6" />
-              <circle cx={cx} cy={cy} r={radius - 58} fill="none" stroke="rgba(6,182,212,0.15)" />
+              <circle cx={cx} cy={cy} r={radius} fill="none" stroke="rgba(148,163,184,0.2)" strokeDasharray="4 6" />
+              <circle cx={cx} cy={cy} r={radius - 58} fill="none" stroke="rgba(56,189,248,0.22)" />
 
               {/* Connections between central hub and each agent */}
               {agentPositions.map((node, i) => {
@@ -318,9 +323,9 @@ export function CinematicIntro({ onComplete }: CinematicIntroProps) {
                       y1={cy}
                       x2={node.x}
                       y2={node.y}
-                      stroke={scene === 4 ? '#06B6D4' : '#2563EB'}
+                      stroke={scene === 4 ? '#38BDF8' : '#1D4ED8'}
                       strokeWidth={scene === 4 ? 2 : 1.2}
-                      opacity={scene === 4 ? 0.72 : 0.45}
+                      opacity={scene === 4 ? 0.78 : 0.48}
                     />
                     {scene === 4 && (
                       <line
@@ -328,9 +333,9 @@ export function CinematicIntro({ onComplete }: CinematicIntroProps) {
                         y1={node.y}
                         x2={nextNode.x}
                         y2={nextNode.y}
-                        stroke="#38BDF8"
+                        stroke="#0D9488"
                         strokeWidth="1.2"
-                        opacity="0.38"
+                        opacity="0.45"
                       />
                     )}
                   </g>
@@ -338,7 +343,7 @@ export function CinematicIntro({ onComplete }: CinematicIntroProps) {
               })}
 
               {/* Central ResearchFlow Coordinator Core */}
-              <circle cx={cx} cy={cy} r={44} fill="#0D1320" stroke="#06B6D4" strokeWidth={scene === 4 ? 2.5 : 1.5} />
+              <circle cx={cx} cy={cy} r={44} fill="#0D131F" stroke="#38BDF8" strokeWidth={scene === 4 ? 2.5 : 1.5} />
               <text x={cx} y={cy - 4} textAnchor="middle" fill="#FFFFFF" fontSize="11" fontWeight="700" fontFamily="Plus Jakarta Sans">
                 ResearchFlow
               </text>
@@ -356,7 +361,7 @@ export function CinematicIntro({ onComplete }: CinematicIntroProps) {
                     className="transition-all duration-500"
                     style={{ opacity: visible ? 1 : 0, transform: visible ? 'scale(1)' : 'scale(0.8)', transformOrigin: `${node.x}px ${node.y}px` }}
                   >
-                    <circle cx={node.x} cy={node.y} r={24} fill="#0D1320" stroke={node.accentHex} strokeWidth="2.5" />
+                    <circle cx={node.x} cy={node.y} r={24} fill="#0D131F" stroke={node.accentHex} strokeWidth="2.5" />
                     <text x={node.x} y={node.y + 4} textAnchor="middle" fill="#F8FAFC" fontSize="11" fontWeight="700" fontFamily="IBM Plex Mono">
                       0{node.order}
                     </text>
@@ -385,7 +390,7 @@ export function CinematicIntro({ onComplete }: CinematicIntroProps) {
               <div className="mt-6">
                 <button
                   onClick={onComplete}
-                  className="inline-flex items-center gap-2 px-6 py-3 bg-blue-600 hover:bg-blue-500 text-white text-sm font-semibold rounded-lg transition-colors shadow-lg shadow-blue-600/30 whitespace-nowrap"
+                  className="inline-flex items-center gap-2 px-6 py-3 bg-[#1D4ED8] hover:bg-[#1E40AF] text-white text-sm font-semibold rounded-lg transition-colors shadow-lg whitespace-nowrap"
                 >
                   Enter ResearchFlow AI
                   <ArrowRight className="w-4 h-4" />
@@ -397,7 +402,7 @@ export function CinematicIntro({ onComplete }: CinematicIntroProps) {
       </div>
 
       {/* Bottom timeline & playback bar */}
-      <div className="relative z-10 px-6 sm:px-10 py-5 border-t border-white/10 bg-[#060911]/80 backdrop-blur-sm">
+      <div className="relative z-10 px-6 sm:px-10 py-5 border-t border-slate-800/80 bg-[#0D131F]/85 backdrop-blur-md">
         <div className="max-w-5xl mx-auto flex flex-col gap-3">
           {/* Scene segments progress bar */}
           <div className="grid grid-cols-5 gap-2">
@@ -415,13 +420,13 @@ export function CinematicIntro({ onComplete }: CinematicIntroProps) {
                   }}
                   className="text-left group focus:outline-none"
                 >
-                  <div className="h-1 bg-white/15 rounded-full overflow-hidden mb-1.5">
+                  <div className="h-1.5 bg-slate-800 rounded-full overflow-hidden mb-1.5">
                     <div
-                      className="h-full bg-cyan-400 transition-[width] duration-100"
+                      className="h-full bg-gradient-to-r from-[#1D4ED8] to-[#38BDF8] transition-[width] duration-100"
                       style={{ width: `${fillPct}%` }}
                     />
                   </div>
-                  <span className={`block text-[11px] font-mono truncate transition-colors ${idx === scene ? 'text-cyan-300' : 'text-slate-500 group-hover:text-slate-300'}`}>
+                  <span className={`block text-[11px] font-mono truncate transition-colors ${idx === scene ? 'text-[#38BDF8]' : 'text-slate-500 group-hover:text-slate-300'}`}>
                     {s.label}
                   </span>
                 </button>
@@ -442,7 +447,7 @@ export function CinematicIntro({ onComplete }: CinematicIntroProps) {
                     setPlaying((p) => !p);
                   }
                 }}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-slate-200 border border-white/15 rounded-md hover:bg-white/10 transition-colors"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-slate-200 border border-slate-700 bg-slate-900/60 rounded-lg hover:bg-slate-800 transition-colors"
               >
                 {playing ? <Pause className="w-3.5 h-3.5" /> : <Play className="w-3.5 h-3.5" />}
                 {playing ? 'Pause' : 'Play'}
@@ -462,7 +467,7 @@ export function CinematicIntro({ onComplete }: CinematicIntroProps) {
             </div>
             <button
               onClick={onComplete}
-              className="text-xs font-medium text-cyan-400 hover:text-cyan-300 transition-colors whitespace-nowrap"
+              className="text-xs font-medium text-[#38BDF8] hover:text-sky-300 transition-colors whitespace-nowrap"
             >
               Continue to Landing Page →
             </button>

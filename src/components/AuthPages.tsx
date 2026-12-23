@@ -100,16 +100,16 @@ export function AuthPages({ mode, onChangeMode, onBackHome }: AuthPagesProps) {
   };
 
   return (
-    <div className="min-h-screen grid grid-cols-1 lg:grid-cols-12 bg-[#060911] text-slate-100">
+    <div className="min-h-screen grid grid-cols-1 lg:grid-cols-12 bg-[#F8FAFC] dark:bg-[#060911] text-slate-900 dark:text-slate-100">
       {/* Left visual panel */}
-      <div className="hidden lg:flex lg:col-span-6 relative flex-col justify-between p-10 overflow-hidden border-r border-slate-800">
+      <div className="hidden lg:flex lg:col-span-6 relative flex-col justify-between p-10 overflow-hidden border-r border-[#E2E8F0] dark:border-[#1E293B] bg-[#060911]">
         <img
           src={HERO_LAB_IMG}
           alt="ResearchFlow AI workspace"
           referrerPolicy="no-referrer"
           className="absolute inset-0 w-full h-full object-cover opacity-55"
         />
-        <div className="absolute inset-0 bg-gradient-to-b from-[#060911]/85 via-[#060911]/55 to-[#060911]/95" />
+        <div className="absolute inset-0 bg-gradient-to-b from-[#060911]/85 via-[#0F2747]/55 to-[#060911]/95" />
         <div className="relative z-10">
           <button
             onClick={onBackHome}
@@ -131,11 +131,11 @@ export function AuthPages({ mode, onChangeMode, onBackHome }: AuthPagesProps) {
 
       {/* Right form panel */}
       <div className="lg:col-span-6 flex items-center justify-center p-6 sm:p-10">
-        <div className="w-full max-w-md">
+        <div className="w-full max-w-md bg-white dark:bg-[#0D131F] border border-[#E2E8F0] dark:border-[#1E293B] rounded-xl p-6 sm:p-8 shadow-sm">
           <div className="lg:hidden mb-6">
             <button
               onClick={onBackHome}
-              className="inline-flex items-center gap-1.5 text-sm text-slate-400 hover:text-white transition-colors"
+              className="inline-flex items-center gap-1.5 text-sm text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition-colors"
             >
               <ArrowLeft className="w-4 h-4" />
               Home
@@ -143,13 +143,20 @@ export function AuthPages({ mode, onChangeMode, onBackHome }: AuthPagesProps) {
           </div>
 
           <div className="mb-8">
-            <div className="font-display text-lg font-bold text-white mb-2">ResearchFlow AI</div>
-            <h1 className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-white">
+            <div className="flex items-center gap-2.5 mb-4">
+              <span className="w-8 h-8 rounded-lg bg-gradient-to-br from-[#1D4ED8] to-[#0891B2] flex items-center justify-center text-white font-display font-bold text-sm shadow-sm">
+                RF
+              </span>
+              <span className="font-display text-lg font-bold tracking-tight text-[#0F2747] dark:text-white">
+                ResearchFlow <span className="text-[#1D4ED8] dark:text-[#38BDF8]">AI</span>
+              </span>
+            </div>
+            <h1 className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-[#0F2747] dark:text-white">
               {mode === 'signin' && 'Sign in to your workspace'}
               {mode === 'signup' && 'Create your research account'}
               {mode === 'forgot' && 'Reset your password'}
             </h1>
-            <p className="mt-2 text-sm text-slate-400">
+            <p className="mt-2 text-sm text-slate-500 dark:text-slate-400">
               {mode === 'signin' && 'Access your saved research workflows, datasets, and generated reports.'}
               {mode === 'signup' && 'Start automating literature reviews, statistics, and scientific reporting.'}
               {mode === 'forgot' && 'Enter your email address and Firebase Authentication will send a reset link.'}
@@ -157,13 +164,13 @@ export function AuthPages({ mode, onChangeMode, onBackHome }: AuthPagesProps) {
           </div>
 
           {error && (
-            <div className="mb-5 p-3.5 rounded-lg border border-red-500/40 bg-red-950/40 text-xs text-red-200 leading-relaxed">
+            <div className="mb-5 p-3.5 rounded-lg border border-red-300 dark:border-red-500/40 bg-red-50 dark:bg-red-950/40 text-xs text-red-700 dark:text-red-200 leading-relaxed">
               {error}
             </div>
           )}
 
           {successMsg && (
-            <div className="mb-5 p-3.5 rounded-lg border border-emerald-500/40 bg-emerald-950/40 text-xs text-emerald-200 leading-relaxed">
+            <div className="mb-5 p-3.5 rounded-lg border border-teal-300 dark:border-teal-500/40 bg-teal-50 dark:bg-teal-950/40 text-xs text-teal-800 dark:text-teal-200 leading-relaxed">
               {successMsg}
             </div>
           )}
@@ -171,33 +178,33 @@ export function AuthPages({ mode, onChangeMode, onBackHome }: AuthPagesProps) {
           <form onSubmit={handleSubmit} className="space-y-4">
             {mode === 'signup' && (
               <div>
-                <label className="block text-xs font-medium text-slate-300 mb-1.5">Full Name</label>
+                <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1.5">Full Name</label>
                 <input
                   type="text"
                   required
                   value={fullName}
                   onChange={(e) => setFullName(e.target.value)}
                   placeholder="Dr. Aarav Sharma"
-                  className="w-full px-3.5 py-2.5 bg-[#0D1320] border border-slate-700 rounded-lg text-sm text-white placeholder-slate-500 focus:outline-none focus:border-cyan-400"
+                  className="w-full px-3.5 py-2.5 bg-[#F8FAFC] dark:bg-[#060911] border border-[#CBD5E1] dark:border-[#1E293B] rounded-lg text-sm text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:border-[#1D4ED8]"
                 />
               </div>
             )}
 
             <div>
-              <label className="block text-xs font-medium text-slate-300 mb-1.5">Email Address</label>
+              <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1.5">Email Address</label>
               <input
                 type="email"
                 required
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="researcher@university.edu"
-                className="w-full px-3.5 py-2.5 bg-[#0D1320] border border-slate-700 rounded-lg text-sm text-white placeholder-slate-500 focus:outline-none focus:border-cyan-400"
+                className="w-full px-3.5 py-2.5 bg-[#F8FAFC] dark:bg-[#060911] border border-[#CBD5E1] dark:border-[#1E293B] rounded-lg text-sm text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:border-[#1D4ED8]"
               />
             </div>
 
             {mode !== 'forgot' && (
               <div>
-                <label className="block text-xs font-medium text-slate-300 mb-1.5">Password</label>
+                <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1.5">Password</label>
                 <div className="relative">
                   <input
                     type={showPassword ? 'text' : 'password'}
@@ -205,13 +212,13 @@ export function AuthPages({ mode, onChangeMode, onBackHome }: AuthPagesProps) {
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     placeholder="At least 6 characters"
-                    className="w-full px-3.5 py-2.5 pr-10 bg-[#0D1320] border border-slate-700 rounded-lg text-sm text-white placeholder-slate-500 focus:outline-none focus:border-cyan-400"
+                    className="w-full px-3.5 py-2.5 pr-10 bg-[#F8FAFC] dark:bg-[#060911] border border-[#CBD5E1] dark:border-[#1E293B] rounded-lg text-sm text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:border-[#1D4ED8]"
                   />
                   <button
                     type="button"
                     onClick={() => setShowPassword((v) => !v)}
                     aria-label="Toggle password visibility"
-                    className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-200"
+                    className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200"
                   >
                     {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                   </button>
@@ -221,7 +228,7 @@ export function AuthPages({ mode, onChangeMode, onBackHome }: AuthPagesProps) {
 
             {mode === 'signup' && (
               <div>
-                <label className="block text-xs font-medium text-slate-300 mb-1.5">Confirm Password</label>
+                <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1.5">Confirm Password</label>
                 <div className="relative">
                   <input
                     type={showConfirm ? 'text' : 'password'}
@@ -229,13 +236,13 @@ export function AuthPages({ mode, onChangeMode, onBackHome }: AuthPagesProps) {
                     value={confirmPassword}
                     onChange={(e) => setConfirmPassword(e.target.value)}
                     placeholder="Re-enter your password"
-                    className="w-full px-3.5 py-2.5 pr-10 bg-[#0D1320] border border-slate-700 rounded-lg text-sm text-white placeholder-slate-500 focus:outline-none focus:border-cyan-400"
+                    className="w-full px-3.5 py-2.5 pr-10 bg-[#F8FAFC] dark:bg-[#060911] border border-[#CBD5E1] dark:border-[#1E293B] rounded-lg text-sm text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:border-[#1D4ED8]"
                   />
                   <button
                     type="button"
                     onClick={() => setShowConfirm((v) => !v)}
                     aria-label="Toggle confirm password visibility"
-                    className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-200"
+                    className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200"
                   >
                     {showConfirm ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                   </button>
@@ -245,12 +252,12 @@ export function AuthPages({ mode, onChangeMode, onBackHome }: AuthPagesProps) {
 
             {mode === 'signin' && (
               <div className="flex items-center justify-between text-xs">
-                <label className="flex items-center gap-2 text-slate-400 cursor-pointer">
+                <label className="flex items-center gap-2 text-slate-600 dark:text-slate-400 cursor-pointer">
                   <input
                     type="checkbox"
                     checked={rememberMe}
                     onChange={(e) => setRememberMe(e.target.checked)}
-                    className="rounded border-slate-600 bg-[#0D1320] text-blue-600"
+                    className="rounded border-[#CBD5E1] dark:border-slate-700 bg-[#F8FAFC] dark:bg-[#060911] text-[#1D4ED8]"
                   />
                   Remember me
                 </label>
@@ -261,7 +268,7 @@ export function AuthPages({ mode, onChangeMode, onBackHome }: AuthPagesProps) {
                     setSuccessMsg(null);
                     onChangeMode('forgot');
                   }}
-                  className="text-cyan-400 hover:text-cyan-300 transition-colors"
+                  className="text-[#1D4ED8] dark:text-[#38BDF8] hover:underline font-medium transition-colors"
                 >
                   Forgot Password?
                 </button>
@@ -271,7 +278,7 @@ export function AuthPages({ mode, onChangeMode, onBackHome }: AuthPagesProps) {
             <button
               type="submit"
               disabled={loading}
-              className="w-full py-2.5 px-4 bg-blue-600 hover:bg-blue-500 disabled:opacity-60 text-white text-sm font-semibold rounded-lg transition-colors flex items-center justify-center gap-2"
+              className="w-full py-2.5 px-4 bg-[#1D4ED8] hover:bg-[#1E40AF] disabled:opacity-60 text-white text-sm font-semibold rounded-lg shadow-sm transition-colors flex items-center justify-center gap-2"
             >
               {loading && <Loader2 className="w-4 h-4 animate-spin" />}
               {mode === 'signin' && 'Sign In'}
@@ -282,17 +289,17 @@ export function AuthPages({ mode, onChangeMode, onBackHome }: AuthPagesProps) {
 
           {mode !== 'forgot' && (
             <>
-              <div className="my-5 flex items-center gap-3 text-xs text-slate-500">
-                <div className="flex-1 h-px bg-slate-800" />
+              <div className="my-5 flex items-center gap-3 text-xs text-slate-400">
+                <div className="flex-1 h-px bg-[#E2E8F0] dark:bg-[#1E293B]" />
                 <span>or</span>
-                <div className="flex-1 h-px bg-slate-800" />
+                <div className="flex-1 h-px bg-[#E2E8F0] dark:bg-[#1E293B]" />
               </div>
 
               <button
                 type="button"
                 disabled={loading}
                 onClick={handleGoogle}
-                className="w-full py-2.5 px-4 border border-slate-700 hover:border-slate-500 bg-[#0D1320] text-white text-sm font-medium rounded-lg transition-colors flex items-center justify-center gap-2.5"
+                className="w-full py-2.5 px-4 border border-[#CBD5E1] dark:border-[#1E293B] hover:border-[#1D4ED8] bg-white dark:bg-[#060911] text-slate-800 dark:text-white text-sm font-medium rounded-lg transition-colors flex items-center justify-center gap-2.5"
               >
                 <svg className="w-4 h-4" viewBox="0 0 24 24" aria-hidden="true">
                   <path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.19-2.27H12v4.51h6.47c-.29 1.48-1.14 2.73-2.4 3.58v3h3.86c2.26-2.09 3.56-5.17 3.56-8.82z" />
@@ -305,7 +312,7 @@ export function AuthPages({ mode, onChangeMode, onBackHome }: AuthPagesProps) {
             </>
           )}
 
-          <div className="mt-6 text-center text-xs text-slate-400">
+          <div className="mt-6 text-center text-xs text-slate-500 dark:text-slate-400">
             {mode === 'signin' && (
               <>
                 New to ResearchFlow AI?{' '}
@@ -315,7 +322,7 @@ export function AuthPages({ mode, onChangeMode, onBackHome }: AuthPagesProps) {
                     setSuccessMsg(null);
                     onChangeMode('signup');
                   }}
-                  className="text-cyan-400 hover:text-cyan-300 font-medium"
+                  className="text-[#1D4ED8] dark:text-[#38BDF8] hover:underline font-semibold"
                 >
                   Create an account
                 </button>
@@ -330,7 +337,7 @@ export function AuthPages({ mode, onChangeMode, onBackHome }: AuthPagesProps) {
                     setSuccessMsg(null);
                     onChangeMode('signin');
                   }}
-                  className="text-cyan-400 hover:text-cyan-300 font-medium"
+                  className="text-[#1D4ED8] dark:text-[#38BDF8] hover:underline font-semibold"
                 >
                   Sign in
                 </button>
@@ -343,7 +350,7 @@ export function AuthPages({ mode, onChangeMode, onBackHome }: AuthPagesProps) {
                   setSuccessMsg(null);
                   onChangeMode('signin');
                 }}
-                className="text-cyan-400 hover:text-cyan-300 font-medium"
+                className="text-[#1D4ED8] dark:text-[#38BDF8] hover:underline font-semibold"
               >
                 Back to Sign In
               </button>

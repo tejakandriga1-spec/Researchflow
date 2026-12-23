@@ -49,9 +49,11 @@ function ResearchFlowApp() {
   const [appRoute, setAppRoute] = useState<AppRoute>('dashboard');
   const [darkMode, setDarkMode] = useState<boolean>(() => {
     try {
-      return localStorage.getItem('rf_theme') === 'dark';
+      const saved = localStorage.getItem('rf_theme_v3');
+      if (saved) return saved === 'dark';
+      return true;
     } catch {
-      return false;
+      return true;
     }
   });
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -69,7 +71,7 @@ function ResearchFlowApp() {
     if (darkMode) root.classList.add('dark');
     else root.classList.remove('dark');
     try {
-      localStorage.setItem('rf_theme', darkMode ? 'dark' : 'light');
+      localStorage.setItem('rf_theme_v3', darkMode ? 'dark' : 'light');
     } catch {
       // ignore storage errors
     }
@@ -182,8 +184,8 @@ function ResearchFlowApp() {
   // Loading auth gate
   if (!authReady) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-[#060911] text-slate-300 gap-2 text-sm">
-        <Loader2 className="w-4 h-4 animate-spin text-cyan-400" />
+      <div className="min-h-screen flex items-center justify-center bg-[#F8FAFC] dark:bg-[#060911] text-slate-600 dark:text-slate-300 gap-2 text-sm">
+        <Loader2 className="w-4 h-4 animate-spin text-[#1D4ED8] dark:text-[#38BDF8]" />
         Initializing ResearchFlow AI…
       </div>
     );
@@ -226,121 +228,174 @@ function ResearchFlowApp() {
   ];
 
   return (
-    <div className="min-h-screen flex bg-[#F8FAFC] dark:bg-[#060911] text-slate-900 dark:text-slate-100">
-      {/* Sidebar (Desktop) */}
-      <aside className="hidden lg:flex w-64 shrink-0 flex-col border-r border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0A0F1A] no-print">
-        <div className="h-16 px-6 flex items-center border-b border-slate-200 dark:border-slate-800">
+    <div className="min-h-screen flex flex-col bg-[#F8FAFC] dark:bg-[#060911] text-slate-900 dark:text-slate-100">
+      {/* Top Navigation Bar */}
+      <header className="sticky top-0 z-40 border-b border-[#E2E8F0] dark:border-[#1E293B] bg-white/95 dark:bg-[#0D131F]/95 backdrop-blur-md no-print">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4 lg:gap-6">
+          {/* Brand */}
           <button
-            onClick={() => setAppRoute('dashboard')}
-            className="font-display text-lg font-bold tracking-tight text-slate-900 dark:text-white whitespace-nowrap"
+            onClick={() => {
+              setAutoStartWorkspace(false);
+              setAppRoute('dashboard');
+            }}
+            className="flex items-center gap-2.5 shrink-0 group focus:outline-none"
           >
-            ResearchFlow AI
+            <span className="w-8 h-8 rounded-lg bg-gradient-to-br from-[#1D4ED8] to-[#0891B2] flex items-center justify-center text-white font-display font-bold text-sm shadow-sm">
+              RF
+            </span>
+            <span className="font-display text-lg font-bold tracking-tight text-[#0F2747] dark:text-white whitespace-nowrap">
+              ResearchFlow <span className="text-[#1D4ED8] dark:text-[#38BDF8]">AI</span>
+            </span>
           </button>
-        </div>
 
-        <nav className="flex-1 p-4 space-y-1">
-          {navItems.map(({ id, label, icon: Icon }) => (
+          {/* Desktop Center Navigation */}
+          <nav aria-label="Primary navigation" className="hidden lg:flex items-center gap-2">
+            {navItems.map(({ id, label, icon: Icon }) => {
+              const isActive = appRoute === id || (id === 'dashboard' && appRoute === 'workspace');
+              return (
+                <button
+                  key={id}
+                  onClick={() => {
+                    setAutoStartWorkspace(false);
+                    setAppRoute(id);
+                  }}
+                  aria-current={isActive ? 'page' : undefined}
+                  className={`relative inline-flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold transition-all whitespace-nowrap shrink-0 ${
+                    isActive
+                      ? 'bg-[#1D4ED8] text-white shadow-sm'
+                      : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-[#1E293B]/60 hover:text-[#0F2747] dark:hover:text-white'
+                  }`}
+                >
+                  <Icon className={`w-4 h-4 shrink-0 ${isActive ? 'text-sky-200' : 'text-slate-400'}`} />
+                  {label}
+                  {isActive && (
+                    <span className="absolute -bottom-[17px] left-3 right-3 h-[3px] rounded-t-full bg-[#0EA5E9]" />
+                  )}
+                </button>
+              );
+            })}
+            <span className="w-px h-5 bg-[#E2E8F0] dark:bg-[#1E293B] mx-1" aria-hidden="true" />
             <button
-              key={id}
-              onClick={() => {
-                setAutoStartWorkspace(false);
-                setAppRoute(id);
-              }}
-              className={`w-full flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-sm font-medium transition-colors ${
-                appRoute === id
-                  ? 'bg-blue-50 dark:bg-blue-950/50 text-blue-700 dark:text-cyan-300'
-                  : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800/60 hover:text-slate-900 dark:hover:text-white'
-              }`}
+              onClick={replayIntro}
+              className="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg text-sm font-medium text-[#0891B2] dark:text-[#38BDF8] hover:bg-cyan-50 dark:hover:bg-cyan-950/30 transition-colors whitespace-nowrap shrink-0"
             >
-              <Icon className="w-4 h-4 shrink-0" />
-              {label}
+              <PlayCircle className="w-4 h-4 shrink-0" />
+              Watch Intro
             </button>
-          ))}
-          <button
-            onClick={replayIntro}
-            className="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-sm font-medium text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800/60 hover:text-slate-900 dark:hover:text-white transition-colors"
-          >
-            <PlayCircle className="w-4 h-4 shrink-0" />
-            Watch Intro
-          </button>
-        </nav>
+          </nav>
 
-        {/* User Profile Footer */}
-        <div className="p-4 border-t border-slate-200 dark:border-slate-800 space-y-3">
-          <div className="flex items-center gap-3">
-            {user.photoURL ? (
-              <img
-                src={user.photoURL}
-                alt={displayName}
-                referrerPolicy="no-referrer"
-                className="w-9 h-9 rounded-full object-cover border border-slate-200 dark:border-slate-700"
-              />
-            ) : (
-              <div className="w-9 h-9 rounded-full bg-blue-600 text-white font-display font-semibold text-xs flex items-center justify-center shrink-0">
-                {displayName.slice(0, 2).toUpperCase()}
+          {/* Desktop Right Utilities */}
+          <div className="hidden lg:flex items-center gap-3 shrink-0">
+            <button
+              onClick={() => setDarkMode((d) => !d)}
+              title={darkMode ? 'Switch to light theme' : 'Switch to dark theme'}
+              aria-label={darkMode ? 'Switch to light theme' : 'Switch to dark theme'}
+              className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium border border-[#E2E8F0] dark:border-[#1E293B] rounded-lg text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-[#1E293B]/60 transition-colors whitespace-nowrap"
+            >
+              {darkMode ? <Sun className="w-4 h-4 text-amber-400" /> : <Moon className="w-4 h-4 text-[#1D4ED8]" />}
+              <span>{darkMode ? 'Light' : 'Dark'}</span>
+            </button>
+
+            <div className="flex items-center gap-2.5 pl-2 border-l border-[#E2E8F0] dark:border-[#1E293B]">
+              {user.photoURL ? (
+                <img
+                  src={user.photoURL}
+                  alt={displayName}
+                  referrerPolicy="no-referrer"
+                  className="w-8 h-8 rounded-full object-cover border border-[#E2E8F0] dark:border-[#1E293B]"
+                />
+              ) : (
+                <div className="w-8 h-8 rounded-full bg-[#1D4ED8] text-white font-display font-semibold text-xs flex items-center justify-center shrink-0">
+                  {displayName.slice(0, 2).toUpperCase()}
+                </div>
+              )}
+              <div className="hidden xl:block max-w-[140px]">
+                <div className="text-xs font-semibold text-[#0F2747] dark:text-white truncate">{displayName}</div>
+                <div className="text-[11px] text-slate-500 dark:text-slate-400 truncate">{user.email}</div>
               </div>
-            )}
-            <div className="min-w-0">
-              <div className="text-xs font-semibold text-slate-900 dark:text-white truncate">{displayName}</div>
-              <div className="text-[11px] text-slate-500 dark:text-slate-400 truncate">{user.email}</div>
+              <button
+                onClick={handleLogout}
+                title="Log out"
+                className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium border border-[#E2E8F0] dark:border-[#1E293B] rounded-lg text-slate-600 dark:text-slate-300 hover:text-red-600 dark:hover:text-red-400 hover:border-red-300 dark:hover:border-red-800 hover:bg-red-50 dark:hover:bg-red-950/20 transition-colors whitespace-nowrap"
+              >
+                <LogOut className="w-3.5 h-3.5" />
+                <span>Log out</span>
+              </button>
             </div>
           </div>
 
-          <div className="flex items-center gap-2">
+          {/* Mobile Controls */}
+          <div className="flex lg:hidden items-center gap-2">
             <button
               onClick={() => setDarkMode((d) => !d)}
-              className="flex-1 inline-flex items-center justify-center gap-1.5 py-1.5 px-2.5 text-xs border border-slate-200 dark:border-slate-700 rounded-lg text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
+              aria-label="Toggle theme"
+              className="p-2 rounded-lg border border-[#E2E8F0] dark:border-[#1E293B] text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-[#1E293B]"
             >
-              {darkMode ? <Sun className="w-3.5 h-3.5" /> : <Moon className="w-3.5 h-3.5" />}
-              {darkMode ? 'Light' : 'Dark'}
+              {darkMode ? <Sun className="w-4 h-4 text-amber-400" /> : <Moon className="w-4 h-4 text-[#1D4ED8]" />}
             </button>
             <button
-              onClick={handleLogout}
-              className="flex-1 inline-flex items-center justify-center gap-1.5 py-1.5 px-2.5 text-xs border border-slate-200 dark:border-slate-700 rounded-lg text-slate-600 dark:text-slate-300 hover:text-red-600 dark:hover:text-red-400 hover:border-red-300 dark:hover:border-red-500/40 transition-colors"
+              onClick={() => setMobileMenuOpen((v) => !v)}
+              aria-label="Toggle menu"
+              className="p-2 rounded-lg border border-[#E2E8F0] dark:border-[#1E293B] text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-[#1E293B]"
             >
-              <LogOut className="w-3.5 h-3.5" />
-              Log out
+              {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
             </button>
           </div>
         </div>
-      </aside>
 
-      {/* Main Content Area */}
-      <div className="flex-1 flex flex-col min-w-0">
-        {/* Mobile Header */}
-        <header className="lg:hidden h-14 px-4 flex items-center justify-between border-b border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0A0F1A] no-print">
-          <span className="font-display text-base font-bold text-slate-900 dark:text-white">ResearchFlow AI</span>
-          <button onClick={() => setMobileMenuOpen((v) => !v)} className="p-2 text-slate-600 dark:text-slate-300">
-            {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
-          </button>
-        </header>
-
+        {/* Mobile Dropdown Drawer */}
         {mobileMenuOpen && (
-          <div className="lg:hidden border-b border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0A0F1A] p-4 space-y-2 no-print">
-            {navItems.map(({ id, label, icon: Icon }) => (
+          <div className="lg:hidden border-t border-[#E2E8F0] dark:border-[#1E293B] bg-white dark:bg-[#0D131F] px-4 py-4 space-y-2 shadow-lg">
+            {navItems.map(({ id, label, icon: Icon }) => {
+              const isActive = appRoute === id || (id === 'dashboard' && appRoute === 'workspace');
+              return (
+                <button
+                  key={id}
+                  onClick={() => {
+                    setAutoStartWorkspace(false);
+                    setAppRoute(id);
+                    setMobileMenuOpen(false);
+                  }}
+                  className={`w-full flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-sm font-semibold transition-colors ${
+                    isActive
+                      ? 'bg-[#1D4ED8] text-white'
+                      : 'text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-[#1E293B]/60'
+                  }`}
+                >
+                  <Icon className={`w-4 h-4 ${isActive ? 'text-sky-200' : 'text-slate-400'}`} />
+                  {label}
+                </button>
+              );
+            })}
+            <button
+              onClick={() => {
+                setMobileMenuOpen(false);
+                replayIntro();
+              }}
+              className="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-sm font-medium text-[#0891B2] dark:text-[#38BDF8] hover:bg-cyan-50 dark:hover:bg-cyan-950/30"
+            >
+              <PlayCircle className="w-4 h-4" />
+              Watch Intro
+            </button>
+            <div className="flex items-center justify-between pt-3 mt-2 border-t border-[#E2E8F0] dark:border-[#1E293B] gap-3">
+              <div className="min-w-0">
+                <div className="text-xs font-semibold text-[#0F2747] dark:text-white truncate">{displayName}</div>
+                <div className="text-[11px] text-slate-500 dark:text-slate-400 truncate">{user.email}</div>
+              </div>
               <button
-                key={id}
-                onClick={() => {
-                  setAppRoute(id);
-                  setMobileMenuOpen(false);
-                }}
-                className="w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-sm font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800"
+                onClick={handleLogout}
+                className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium border border-red-200 dark:border-red-900/60 text-red-600 dark:text-red-400 rounded-lg shrink-0"
               >
-                <Icon className="w-4 h-4" />
-                {label}
-              </button>
-            ))}
-            <div className="flex gap-2 pt-2">
-              <button onClick={() => setDarkMode((d) => !d)} className="flex-1 py-2 text-xs border border-slate-300 dark:border-slate-700 rounded-lg">
-                {darkMode ? 'Light Mode' : 'Dark Mode'}
-              </button>
-              <button onClick={handleLogout} className="flex-1 py-2 text-xs border border-red-300 dark:border-red-500/40 text-red-600 dark:text-red-400 rounded-lg">
+                <LogOut className="w-3.5 h-3.5" />
                 Log out
               </button>
             </div>
           </div>
         )}
+      </header>
 
+      {/* Main Content Area */}
+      <div className="flex-1 flex flex-col min-w-0">
         {/* Email verification notice for newly created password accounts */}
         {user.email && !user.emailVerified && user.providerData.some((p) => p.providerId === 'password') && (
           <div className="px-6 py-2.5 bg-amber-50 dark:bg-amber-950/40 border-b border-amber-200 dark:border-amber-500/30 text-xs text-amber-800 dark:text-amber-200 flex flex-wrap items-center justify-between gap-2 no-print">

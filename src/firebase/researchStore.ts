@@ -2,6 +2,7 @@ import {
   collection,
   deleteDoc,
   doc,
+  enableNetwork,
   getDoc,
   getDocs,
   limit,
@@ -22,6 +23,23 @@ import {
   ResearchProject,
   UserProfile,
 } from '../types/research';
+
+function isTransientOfflineError(err: unknown): boolean {
+  const code = (err as { code?: string })?.code || '';
+  const msg = err instanceof Error ? err.message.toLowerCase() : String(err).toLowerCase();
+  return code === 'unavailable' || msg.includes('the client is offline') || msg.includes('offline');
+}
+
+async function withOfflineRetry<T>(op: () => Promise<T>): Promise<T> {
+  try {
+    return await op();
+  } catch (err) {
+    if (!isTransientOfflineError(err)) throw err;
+    await enableNetwork(db).catch(() => undefined);
+    await new Promise((resolve) => setTimeout(resolve, 1200));
+    return await op();
+  }
+}
 
 // Generate safe Firestore document IDs matching ^[a-zA-Z0-9_\-]+$
 export function generateSafeId(prefix: string): string {
@@ -44,7 +62,7 @@ export async function ensureUserProfile(
   const path = `users/${uid}`;
   try {
     const ref = doc(db, 'users', uid);
-    const snap = await getDoc(ref);
+    const snap = await withOfflineRetry(() => getDoc(ref));
     if (snap.exists()) {
       return snap.data() as UserProfile;
     }
@@ -59,7 +77,7 @@ export async function ensureUserProfile(
       createdAt: serverTimestamp(),
       updatedAt: serverTimestamp(),
     };
-    await setDoc(ref, profileData);
+    await withOfflineRetry(() => setDoc(ref, profileData));
     return profileData as UserProfile;
   } catch (err) {
     handleFirestoreError(err, OperationType.WRITE, path);

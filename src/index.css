@@ -5,12 +5,33 @@
   --font-display: "Plus Jakarta Sans", system-ui, sans-serif;
   --font-sans: "DM Sans", system-ui, sans-serif;
   --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  /* Exact Scientific Precision Palette */
+  --color-rf-navy: #0F2747;
+  --color-rf-navy-deep: #060911;
+  --color-rf-royal: #1D4ED8;
+  --color-rf-royal-hover: #1E40AF;
+  --color-rf-teal: #0D9488;
+  --color-rf-cyan: #0891B2;
+  --color-rf-violet: #6D28D9;
+  --color-rf-surface: #F8FAFC;
+  --color-rf-surface-tint: #F1F5F9;
 }
 
 @layer base {
   html {
     font-family: var(--font-sans);
     scroll-behavior: smooth;
+  }
+
+  body {
+    background-color: #F8FAFC;
+    color: #0F172A;
+  }
+
+  .dark body {
+    background-color: #060911;
+    color: #F8FAFC;
   }
 
   h1, h2, h3, h4, h5, h6 {
@@ -33,12 +54,16 @@
 }
 
 ::-webkit-scrollbar-thumb {
-  background: rgba(148, 163, 184, 0.35);
+  background: rgba(15, 39, 71, 0.2);
   border-radius: 3px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(148, 163, 184, 0.55);
+  background: rgba(15, 39, 71, 0.38);
+}
+
+.dark ::-webkit-scrollbar-thumb {
+  background: rgba(148, 163, 184, 0.25);
 }
 
 /* React Flow crisp scientific overrides */
@@ -47,8 +72,10 @@
 }
 
 .react-flow__controls {
-  box-shadow: none !important;
-  border: 1px solid rgba(148, 163, 184, 0.25) !important;
+  box-shadow: 0 2px 8px rgba(15, 39, 71, 0.08) !important;
+  border: 1px solid rgba(15, 39, 71, 0.14) !important;
+  border-radius: 8px !important;
+  overflow: hidden;
 }
 
 /* Subtle cinematic intro animations (compositor-only) */
@@ -110,6 +137,91 @@
   }
 }
 
+/* Workflow agent animations (constant fixed size — NO scaling, NO zoom, NO node jumping) */
+@keyframes rf-agent-active-glow {
+  0%, 100% {
+    box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.35), 0 6px 18px -4px rgba(29, 78, 216, 0.28);
+  }
+  50% {
+    box-shadow: 0 0 0 4px rgba(56, 189, 248, 0.55), 0 8px 24px -4px rgba(14, 165, 233, 0.38);
+  }
+}
+
+@keyframes rf-agent-complete-settle {
+  0% {
+    box-shadow: 0 0 0 3px rgba(13, 148, 136, 0.4);
+  }
+  100% {
+    box-shadow: 0 1px 4px rgba(15, 39, 71, 0.08);
+  }
+}
+
+@keyframes rf-edge-dash {
+  to {
+    stroke-dashoffset: -28;
+  }
+}
+
+@keyframes rf-badge-fade {
+  0% {
+    opacity: 0.35;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+
+/* Travelling indicator beacon glow (constant size) */
+@keyframes rf-beacon-glow {
+  0%, 100% {
+    box-shadow: 0 0 0 0 rgba(37, 99, 235, 0.65), 0 0 12px rgba(56, 189, 248, 0.75);
+  }
+  50% {
+    box-shadow: 0 0 0 7px rgba(37, 99, 235, 0), 0 0 18px rgba(56, 189, 248, 0.85);
+  }
+}
+
+/* Subtle workflow completion confetti particles (no scaling) */
+@keyframes rf-confetti-fall {
+  0% {
+    transform: translate3d(0, -10px, 0) rotate(0deg);
+    opacity: 1;
+  }
+  75% {
+    opacity: 0.9;
+  }
+  100% {
+    transform: translate3d(var(--rf-drift-x, 20px), 150px, 0) rotate(360deg);
+    opacity: 0;
+  }
+}
+
+@keyframes rf-celebration-in {
+  0% {
+    opacity: 0;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+
+@keyframes rf-sparkle-float {
+  0% {
+    transform: translate3d(0, 0, 0);
+    opacity: 0;
+  }
+  20% {
+    opacity: 0.95;
+  }
+  80% {
+    opacity: 0.85;
+  }
+  100% {
+    transform: translate3d(var(--rf-drift-x, 0px), -48px, 0);
+    opacity: 0;
+  }
+}
+
 .rf-fade-up {
   animation: rf-fade-up 0.7s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
@@ -130,12 +242,53 @@
   animation: rf-spin-reverse 32s linear infinite;
 }
 
+.rf-agent-active {
+  animation: rf-agent-active-glow 1.8s ease-in-out infinite;
+}
+
+.rf-agent-completed {
+  animation: rf-agent-complete-settle 0.6s ease-out forwards;
+}
+
+.rf-badge-pop {
+  animation: rf-badge-fade 0.4s ease-out forwards;
+}
+
+.rf-beacon {
+  animation: rf-beacon-glow 1.4s ease-in-out infinite;
+}
+
+.rf-edge-animated {
+  stroke-dasharray: 7 7;
+  animation: rf-edge-dash 0.9s linear infinite;
+}
+
+.rf-confetti-piece {
+  animation: rf-confetti-fall var(--rf-dur, 2.8s) cubic-bezier(0.22, 0.61, 0.36, 1) var(--rf-delay, 0s) forwards;
+}
+
+.rf-sparkle-particle {
+  animation: rf-sparkle-float var(--rf-dur, 2.4s) ease-out var(--rf-delay, 0s) forwards;
+}
+
+.rf-celebration-in {
+  animation: rf-celebration-in 0.45s ease-out forwards;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .rf-fade-up,
   .rf-pulse-ring,
   .rf-drift,
   .rf-spin-slow,
-  .rf-spin-reverse {
+  .rf-spin-reverse,
+  .rf-agent-active,
+  .rf-agent-completed,
+  .rf-badge-pop,
+  .rf-beacon,
+  .rf-edge-animated,
+  .rf-confetti-piece,
+  .rf-sparkle-particle,
+  .rf-celebration-in {
     animation: none !important;
   }
 }
